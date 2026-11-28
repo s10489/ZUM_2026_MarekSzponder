@@ -5,10 +5,13 @@
 * Tytuł: Automatyczna kategoryzacja produktów modowych w katalogu e-commerce na podstawie zdjęcia produktu
 * Autor: Marek Szponder
 * Modalność: obraz (zdjęcia produktów z katalogu sklepu internetowego)
-* Problem klasyfikacji: klasą jest typ produktu (`articleType`, np. Tshirts, Heels, Watches); po filtrowaniu 64 klasy
+* Problem klasyfikacji: klasą jest typ produktu (`articleType`, np. Tshirts, Heels, Watches); 63 klasy (64 po filtrowaniu w Zadaniu 1, minus wykluczona klasa `Free Gifts`)
 * Kurs: ZUM 2026/2027, PJATK
 * Wersja Pythona: 3.13.18 (Google Colab)
-* Notebook Zadania 1: `01_audyt_i_podzialy_v4.ipynb`
+* Notebooki (folder `notebooks/`):
+    * Zadanie 1: `01_audyt_i_podzialy_v4.ipynb` (audyt i podział)
+    * korekta podziału: `01b_korekta_splitu_free_gifts_v1.ipynb`
+    * Zadanie 2: `02_baseline_v3.ipynb`
 
 ## Problem i pytanie eksperymentalne (Zadanie 1)
 
@@ -42,7 +45,7 @@
 
 **Sposób pobrania.** Notebook pobiera dane bezpośrednio z Kaggle biblioteką `kagglehub` (`kagglehub.dataset_download("paramaggarwal/fashion-product-images-small")`), bez logowania. Danych nie ma w repozytorium.
 
-**Liczba przykładów.** 44 446 produktów w metadanych (jedno zdjęcie na produkt). Po usunięciu produktów bez zdjęcia, duplikatów i rzadkich klas zostaje 41 636 produktów w 64 klasach (szczegóły w audycie i w sekcji „Wybór klas”).
+**Liczba przykładów.** 44 446 produktów w metadanych (jedno zdjęcie na produkt). Po usunięciu produktów bez zdjęcia, duplikatów i rzadkich klas zostaje 41 636 produktów w 64 klasach (szczegóły w audycie i w sekcji „Wybór klas”). Po wykluczeniu klasy `Free Gifts` w korekcie przed Zadaniem 2: 41 546 produktów w 63 klasach.
 
 **Etykiety.** Klasy to wartości pola `articleType` z metadanych katalogu. Etykiety nie powstały w procesie anotacji badawczej, tylko przy katalogowaniu produktów przez sklep, więc mogą zawierać szum i niespójności taksonomii (np. granica między Tshirts a Tops albo Flats a Heels).
 
@@ -176,7 +179,7 @@ Próg 30 zachowuje 64 klasy i 95% produktów po deduplikacji. Wyższy próg odrz
 
 Wybrane klasy (64): Backpacks, Belts, Bra, Briefs, Capris, Caps, Casual Shoes, Clutches, Compact, Deodorant, Dresses, Duffel Bag, Earrings, Eyeshadow, Face Moisturisers, Flats, Flip Flops, Formal Shoes, Foundation and Primer, Fragrance Gift Set, Free Gifts, Handbags, Heels, Highlighter and Blush, Innerwear Vests, Jackets, Jeans, Kajal and Eyeliner, Kurta Sets, Kurtas, Kurtis, Laptop Bag, Leggings, Lip Gloss, Lip Liner, Lipstick, Lounge Pants, Messenger Bag, Mobile Pouch, Nail Polish, Necklace and Chains, Night suits, Perfume and Body Mist, Sandals, Sarees, Scarves, Shirts, Shorts, Skirts, Socks, Sports Sandals, Sports Shoes, Sunglasses, Sweaters, Sweatshirts, Ties, Tops, Track Pants, Trousers, Trunk, Tshirts, Tunics, Wallets, Watches.
 
-**Klasa `Free Gifts`.** Spełnia próg liczebności, ale nie opisuje typu produktu, więc jest sprzeczna z definicją problemu. Zostawiam ją w plikach podziału, a decyzję o jej wykluczeniu podejmę i uzasadnię w Zadaniu 2, przed trenowaniem. Wykluczenie klasy oznacza usunięcie jej przykładów ze wszystkich trzech zbiorów jednocześnie i nie zmienia przypisania pozostałych ID, więc nie wymaga nowego podziału.
+**Klasa `Free Gifts` (wykluczona po korekcie podziału).** Spełnia próg liczebności, ale nie opisuje typu produktu, tylko sposób sprzedaży (gratis), i zawiera m.in. torebki i zegarki, więc jest sprzeczna z definicją problemu. W Zadaniu 1 zostawiłem ją w plikach podziału i odłożyłem decyzję do Zadania 2. To był błąd: decyzję o zakresie danych powinienem był podjąć przed zamrożeniem podziału, bo `StratifiedGroupKFold` rozkładał rodziny z udziałem tej klasy. Przed Zadaniem 2, zanim cokolwiek uruchomiłem na final teście, poprawiłem podział zgodnie z procedurą z zasad projektu (część 6): usunąłem 90 produktów tej klasy ze wszystkich trzech zbiorów (commit `ce31516`, notebook `01b_korekta_splitu_free_gifts_v1.ipynb`). Żaden inny produkt nie zmienił zbioru, a rodziny nadal są rozłączne. Tag `task-1` pozostał bez zmian. Pozostały podział nie jest identyczny z tym, który powstałby przy wykluczeniu klasy przed podziałem, ale nadal spełnia warunki protokołu (podział grupowy, każda klasa w każdym zbiorze).
 
 ### Podział
 
@@ -188,6 +191,15 @@ Podział grupowy (cała rodzina w jednym zbiorze), stratyfikowany po klasie, za 
 | validation | 6 098 | 2 504 | 14,6 |
 | final test | 6 171 | 2 489 | 14,8 |
 | razem | 41 636 | 17 457 | 100 |
+
+Po korekcie (bez `Free Gifts`, commit `ce31516`, obowiązuje od Zadania 2):
+
+| Zbiór | Produkty | Rodziny (niezależne jednostki) | % produktów |
+|---|---|---|---|
+| train | 29 309 | 12 451 | 70,5 |
+| validation | 6 085 | 2 501 | 14,6 |
+| final test | 6 152 | 2 487 | 14,8 |
+| razem | 41 546 | 17 439 | 100 |
 
 Liczby produktów i rodzin per klasa i zbiór: `results/task1/split_per_class.csv`.
 
@@ -204,11 +216,27 @@ Jeden globalny seed `SEED = 42`, używany w podziale i w losowaniu przykładów 
 
 ### Zamrożenie final test
 
-Identyfikatory zbiorów są w `splits/` (`train_ids.csv`, `validation_ids.csv`, `test_ids.csv`, kolumny `id` i `group_id`). Podział zamroziłem tagiem `task-1`. Do końca Zadania 4 nie uruchamiam na final test żadnego modelu.
+Identyfikatory zbiorów są w `splits/` (`train_ids.csv`, `validation_ids.csv`, `test_ids.csv`, kolumny `id` i `group_id`). Podział zamroziłem tagiem `task-1`, a od commita `ce31516` (korekta `Free Gifts`) zamrożona jest poprawiona wersja plików splitu. Do końca Zadania 4 nie uruchamiam na final test żadnego modelu.
 
 ## Wyniki
 
-Uzupełniane od Zadania 2.
+### Zadanie 2: punkt odniesienia (validation)
+
+Notebook: `notebooks/02_baseline_v3.ipynb`. Podział z commita `ce31516`, 63 klasy, seed 42. Final test nie był używany.
+
+| Model | Poziom | Macro-F1 | Accuracy | Balanced accuracy | Weighted F1 | Czas treningu |
+|---|---|---|---|---|---|---|
+| `DummyClassifier(most_frequent)` | trivial | 0.005 | 0.172 | 0.016 | 0.051 | < 1 s |
+| `DummyClassifier(stratified)` | trivial | 0.014 | 0.060 | 0.015 | 0.063 | < 1 s |
+| piksele + histogram + LogReg, C=0.01 | A | 0.535 | 0.667 | 0.627 | 0.688 | 361 s |
+| **piksele + histogram + LogReg, C=0.1 (wybrany)** | **A** | **0.571** | **0.698** | **0.641** | **0.713** | **362 s** |
+| piksele + histogram + LogReg, C=1.0 | A | 0.566 | 0.706 | 0.609 | 0.716 | 306 s |
+
+* **Reprezentacja:** zdjęcie w skali szarości 30×40 (1200 cech) + histogram RGB, 8 koszyków na kanał (24 cechy). Uzasadnienie każdej decyzji: notebook, sekcja 3.
+* **Model:** `StandardScaler` + `LogisticRegression(class_weight="balanced")` w jednym `Pipeline`, dopasowanym tylko na train. C wybrane na validation według macro-F1, więc wynik wybranego modelu jest lekko optymistyczny.
+* **Koszt:** ekstrakcja cech 269 s (train + validation), trening wybranego modelu 362 s. Google Colab, CPU Intel Xeon 2.20 GHz, 2 rdzenie, 13.6 GB RAM, bez GPU.
+* **Najważniejsze obserwacje:** pomyłki zostają w obrębie grup produktów (góra: Tshirts/Shirts/Tops/Innerwear Vests; buty: Casual/Sports/Formal; obuwie płaskie: Flats/Heels/Flip Flops). Część z nich wynika z ograniczeń reprezentacji (utrata detali przy 30×40), a część z taksonomii katalogu, w której klasę wyznacza atrybut niewidoczny na zdjęciu (płeć odbiorcy przy Tops/Tshirts, przeznaczenie przy Casual/Sports Shoes). Szczegóły i przegląd 5 błędów: notebook, sekcje 8 i 10.
+* **Pliki:** `results/task2/` (`val_results.csv`, `val_classification_report.csv`, `val_confusion_matrix.png` i `.csv`, `val_top_confusions.csv`, `val_error_examples.csv`, `run_info.json`). Opis eksperymentów: `results/experiment_log.md`.
 
 ## Finalny system
 
@@ -218,7 +246,9 @@ Uzupełniane w Zadaniu 5.
 
 1. Otworzyć `01_audyt_i_podzialy_v4.ipynb` w Google Colab.
 2. Uruchomić wszystkie komórki. Dane pobierają się automatycznie z Kaggle (`kagglehub`), logowanie nie jest wymagane. Czas wykonania: ok. 10–15 minut na CPU.
-3. Notebook odtwarza pliki w `splits/` i `results/task1/`.
+3. Notebook odtwarza pliki w `splits/` i `results/task1/` w wersji z tagu `task-1`.
+4. Korekta podziału: `notebooks/01b_korekta_splitu_free_gifts_v1.ipynb` usuwa klasę `Free Gifts` z plików w `splits/` (wersja z commita `ce31516`).
+5. Zadanie 2: otworzyć `notebooks/02_baseline_v3.ipynb` w Google Colab (środowisko CPU) i uruchomić wszystkie komórki. Notebook sam pobiera dane z Kaggle i pliki splitu z commita `ce31516`. Czas wykonania: ok. 25–30 minut. Wyniki zapisują się w `results/task2/` i pobierają jako `results_task2.zip`.
 
 ## Ograniczenia
 
@@ -226,12 +256,17 @@ Uzupełniane w Zadaniu 5.
 2. Najmniejsze klasy mają w validation i final teście pojedyncze rodziny, więc ich F1 jest niestabilne.
 3. Prawa do zdjęć nie są jednoznacznie ustalone (patrz „Dane i licencja”).
 4. Dane pochodzą z jednego sklepu i jednego rynku, a etykiety z katalogu sklepu.
+5. Część klas wyznacza atrybut niewidoczny na zdjęciu (płeć odbiorcy przy Tops/Tshirts, przeznaczenie przy Casual/Sports Shoes), więc nawet idealny model obrazu nie rozróżni ich w pełni (Zadanie 2, analiza błędów).
+6. Podział po korekcie `Free Gifts` nie jest identyczny z tym, który powstałby przy wykluczeniu tej klasy przed podziałem (patrz „Wybór klas”).
 
 ## Dziennik zmian
 
 * 2026-11-08: Zadanie 1. Audyt danych, grupowanie w rodziny produktów, wybór klas, podział train/validation/final test, tag `task-1`.
     * Grupowanie zmieniałem trzykrotnie przed zamrożeniem podziału: łączenie po pHash bez warunków skleiło 72% zbioru w jedną rodzinę, łączenie po pHash w obrębie marki i kategorii dało rodzinę z 707 produktami, więc ostatecznie grupuję po nazwie i MD5, bez pHash (szczegóły w sekcji „Protokół”).
     * Liczba klas wynosi 64 zamiast szacowanych w zgłoszeniu 20–30, bo próg liczę na liczbie rodzin, a nie zdjęć, i przy progu 30 rodzin zostaje więcej kategorii, niż zakładałem.
+* 2026-11-28: dodany notebook audytu `01_audyt_i_podzialy_v4.ipynb`. Nie trafił do commita z tagiem `task-1` przez moje przeoczenie; jego treść odpowiada wynikom z `task-1`.
+* 2026-11-28: korekta podziału przed Zadaniem 2: wykluczenie klasy `Free Gifts` ze wszystkich trzech zbiorów (90 produktów: train 58, validation 13, final test 19), commit `ce31516`. Decyzja powinna była zapaść przed zamrożeniem podziału (uwaga prowadzącej do Zadania 1). Final test nie był używany. Szczegóły w sekcji „Wybór klas”.
+* 2026-11-29: Zadanie 2. Trivial baseline i baseline poziomu A na poprawionym podziale, wyniki na validation, macierz pomyłek, przegląd błędów, tag `task-2`.
 
 ## Licencja projektu (kod)
 

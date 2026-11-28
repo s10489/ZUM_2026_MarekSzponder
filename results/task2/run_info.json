@@ -1,0 +1,39 @@
+{
+  "task": "task-2",
+  "seed": 42,
+  "split_commit": "ce3151624cd8b9994d121bb7d206373c2c3539f4",
+  "excluded_classes": [
+    "Free Gifts"
+  ],
+  "n_train": 29309,
+  "n_val": 6085,
+  "n_train_families": 12451,
+  "n_val_families": 2501,
+  "n_classes": 63,
+  "representation": "grayscale 30x40 + RGB histogram 8 bins/channel",
+  "n_features": 1224,
+  "feature_extraction_time_s": 269.4,
+  "c_grid": [
+    0.01,
+    0.1,
+    1.0
+  ],
+  "best_C": 0.1,
+  "best_fit_time_s": 362.3,
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+    "cpu_count": 2,
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "gpu": "nie używam (wszystko na CPU)",
+    "ram_gb": 13.6
+  },
+  "final_test_used": false,
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "Pillow": "11.3.0",
+    "matplotlib": "3.10.0"
+  }
+}

@@ -1,0 +1,6 @@
+id,group_id,articleType,pred,p_pred,p_true,productDisplayName,baseColour,gender
+58565,F00004,Tshirts,Shirts,0.9832279961605134,0.010043502761895565,Puma Men Black T-shirt,Black,Men
+31159,F02687,Tshirts,Tops,0.9371465735833909,0.04111174905078057,Gini and Jony Boys Black T-shirt,Black,Boys
+44753,F09169,Casual Shoes,Sports Shoes,0.9850520696566128,0.014715161342638233,Globalite Men Black Court Shoes,Black,Men
+44876,F00004,Tshirts,Innerwear Vests,0.9868291156791669,0.005174812420184587,Puma Men White T-shirt,White,Men
+10618,F10451,Flip Flops,Flats,0.8087407432608241,0.08300864619673909,Carlton London Women Casual Black Slippers,Black,Women

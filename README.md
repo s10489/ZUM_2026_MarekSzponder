@@ -12,6 +12,7 @@
     * Zadanie 1: `01_audyt_i_podzialy_v4.ipynb` (audyt i podział)
     * korekta podziału: `01b_korekta_splitu_free_gifts_v1.ipynb`
     * Zadanie 2: `02_baseline_v3.ipynb`
+    * Zadanie 3: `03_pretrained_v4.ipynb` (CLIP, Colab z GPU T4) i `03b_flats_heels_check_v1.ipynb` (weryfikacja pomyłek Flats/Heels)
 
 ## Problem i pytanie eksperymentalne (Zadanie 1)
 
@@ -237,6 +238,87 @@ Notebook: `notebooks/02_baseline_v3.ipynb`. Podział z commita `ce31516`, 63 kla
 * **Koszt:** ekstrakcja cech 269 s (train + validation), trening wybranego modelu 362 s. Google Colab, CPU Intel Xeon 2.20 GHz, 2 rdzenie, 13.6 GB RAM, bez GPU.
 * **Najważniejsze obserwacje:** pomyłki zostają w obrębie grup produktów (góra: Tshirts/Shirts/Tops/Innerwear Vests; buty: Casual/Sports/Formal; obuwie płaskie: Flats/Heels/Flip Flops). Część z nich wynika z ograniczeń reprezentacji (utrata detali przy 30×40), a część z taksonomii katalogu, w której klasę wyznacza atrybut niewidoczny na zdjęciu (płeć odbiorcy przy Tops/Tshirts, przeznaczenie przy Casual/Sports Shoes). Szczegóły i przegląd 5 błędów: notebook, sekcje 8 i 10.
 * **Pliki:** `results/task2/` (`val_results.csv`, `val_classification_report.csv`, `val_confusion_matrix.png` i `.csv`, `val_top_confusions.csv`, `val_error_examples.csv`, `run_info.json`). Opis eksperymentów: `results/experiment_log.md`.
+### Zadanie 3: podejście pretrained (validation)
+
+Notebooki: `notebooks/03_pretrained_v4.ipynb` (eksperyment) i `notebooks/03b_flats_heels_check_v1.ipynb` (weryfikacja pomyłek Flats/Heels). Podział z commita `ce31516`, 63 klasy, seed 42. Final test nie był używany.
+
+| Model | Poziom | Macro-F1 | Accuracy | Balanced accuracy | Weighted F1 | Czas i sprzęt |
+|---|---|---|---|---|---|---|
+| piksele + histogram + LogReg, C=0.1 (Zadanie 2, odtworzony) | A | 0.571 | 0.697 | 0.640 | 0.712 | cechy 57 s, trening 326 s (CPU) |
+| CLIP ViT-B/32 zero-shot | B | 0.465 | 0.564 | 0.531 | 0.603 | bez treningu |
+| CLIP ViT-B/32 zamrożony + LogReg, C=0.01 | B | 0.779 | 0.855 | 0.837 | 0.864 | embeddingi 387 s (T4), trening 39 s |
+| **CLIP ViT-B/32 zamrożony + LogReg, C=0.1 (wybrany)** | **B** | **0.786** | **0.858** | **0.826** | **0.865** | **embeddingi 387 s (T4), trening 40 s** |
+| CLIP ViT-B/32 zamrożony + LogReg, C=1.0 | B | 0.778 | 0.856 | 0.801 | 0.861 | embeddingi 387 s (T4), trening 69 s |
+
+Różnica macro-F1 (CLIP linear probe minus baseline): **+0.216**, 95% przedział bootstrap po rodzinach (1000 losowań): [+0.191, +0.243].
+
+#### Model pretrained
+
+Wybrałem `openai/clip-vit-base-patch32`. CLIP uczył się dopasowywać zdjęcia do opisów z internetu, a zdjęcie produktu z opisem to typowa treść takich danych. ViT-B/32 to najmniejszy wariant z oficjalnych wag OpenAI, mieści się w darmowym Colabie, a ten sam model daje encoder do linear probe i wariant zero-shot.
+
+| Element | Opis | Źródło |
+|---|---|---|
+| Cel pretrainingu | uczenie kontrastowe na parach (zdjęcie, tekst): w batchu model wskazuje, który opis pasuje do którego zdjęcia; encoder obrazu i tekstu są trenowane razem | model card; Radford i in., 2021, arXiv:2103.00020 |
+| Dane pretrainingowe | 400 mln par (zdjęcie, tekst) z internetu (zbiór WIT), zebranych na podstawie ok. 500 tys. zapytań; według model card publicznie dostępne dane z opisami, pozyskane przez crawling stron i z istniejących zbiorów (np. YFCC100M) | publikacja, model card |
+| Dostępność danych | zbiór nie został udostępniony | model card |
+| Architektura | encoder obrazu ViT-B/32 (12 warstw, 12 głów, wymiar 768, łatki 32×32); encoder tekstu Transformer (12 warstw, wymiar 512); obie reprezentacje rzutowane liniowo do wspólnej przestrzeni 512 | model card, `config.json` |
+| Reprezentacja w moim zadaniu | token `[CLS]` z ostatniej warstwy ViT po końcowej normalizacji (`pooler_output`, 768), projekcja obrazu (`visual_projection`) do 512 wymiarów, normalizacja L2 | `config.json`, kod `transformers` |
+| Limit wejścia | obraz 224×224, tekst do 77 tokenów | `config.json` |
+| Licencja wag | model card na Hugging Face nie podaje licencji; repozytorium OpenAI (github.com/openai/CLIP) jest na licencji MIT | model card, repozytorium OpenAI |
+| Zakres użycia | według model card model jest przeznaczony do badań, a każde wdrożenie jest poza zakresem bez dokładnego przetestowania w docelowej dziedzinie; tylko język angielski | model card |
+| Rewizja wag | `3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268` (Hugging Face) | Hugging Face |
+
+**Informacje, których nie podano.** Model card nie podaje licencji wag ani limitu wejścia (limit odczytałem z `config.json`). Nie znalazłem informacji, czy licencja MIT z repozytorium OpenAI obejmuje kopię wag na Hugging Face. Dane pretrainingowe nie są udostępnione, więc nie da się sprawdzić, czy zdjęcia z katalogu Myntra były wśród nich.
+
+#### Co jest zamrożone, a co trenowane
+
+Wszystkie 151.3 mln parametrów CLIP są zamrożone (`requires_grad=False`, `model.eval()`, `torch.inference_mode()`). W linear probe używam encodera obrazu z projekcją (87.8 mln parametrów), a w zero-shot dodatkowo encodera tekstu. Trenuję tylko `StandardScaler` (512 średnich i 512 odchyleń) i `LogisticRegression` (512 × 63 wag + 63 wyrazy wolne = 32 319 parametrów), dopasowane wyłącznie na train. Zero-shot nie trenuje niczego: przypisuje klasę o największym podobieństwie do opisu `a product photo of {klasa}`, ustalonego z góry i niestrojonego na validation.
+
+#### Preprocessing i różnice wejścia
+
+Zdjęcie konwertuję do RGB i dopełniam do kwadratu białym tłem (60×80 → 80×80), bo domyślny procesor CLIP wyciąłby środek 224×224 i obciął ok. 12% wysokości u góry i u dołu (np. czubek buta). Potem procesor skaluje zdjęcie do 224×224 i normalizuje stałymi z pretrainingu. Nic nie jest tu dopasowywane do moich danych.
+
+Porównanie z baseline jest uczciwe: ten sam podział, te same klasy, ta sama metryka, ten sam klasyfikator, ta sama siatka C i wybór na validation według macro-F1. Nie da się natomiast wyrównać wejścia: baseline widzi zdjęcie 30×40 w skali szarości i histogram, a CLIP kolorowy obraz 224×224, powiększony z pliku 60×80. Powiększenie nie dodaje szczegółów. Baseline odtworzyłem w tym samym notebooku, żeby porównać predykcje przykład po przykładzie: macro-F1 0.5708 wobec 0.5712 w Zadaniu 2 (inna wersja Pillow, 13.0.0 zamiast 11.3.0).
+
+#### Koszt obliczeniowy
+
+| | Baseline | CLIP zamrożony + LogReg |
+|---|---|---|
+| Wymiar cech | 1224 | 512 |
+| Ekstrakcja cech, train + validation | 57 s na CPU (w Zadaniu 2: 269 s) | 387 s na GPU Tesla T4 |
+| Czas na zdjęcie | 1.6 ms (w Zadaniu 2: 7.6 ms), CPU | 10.9 ms na T4, 95.5 ms na CPU |
+| Trening klasyfikatora | 326 s (650 iteracji) | 40 s (127 iteracji) |
+| Pamięć | 13.6 GB RAM | 1.44 GB GPU szczytowo (z 15.6 GB); wagi 605 MB |
+| Parametry trenowane | 77 175 | 32 319 (CLIP: 0 z 151.3 mln) |
+
+Sprzęt: Google Colab, Intel Xeon 2.00 GHz (2 rdzenie), 13.6 GB RAM, Tesla T4. Cechy baseline policzyły się tu szybciej niż w Zadaniu 2, prawdopodobnie dlatego, że pliki były już w pamięci podręcznej po przebiegu CLIP; nie mierzyłem tego osobno, więc podaję oba czasy. CLIP jest od ok. 12 do 60 razy droższy w ekstrakcji cech na CPU, ale ok. 0.1 s na zdjęcie wystarcza, żeby podpowiadać kategorię przy dodawaniu pojedynczego produktu.
+
+#### Gdzie CLIP pomaga, a gdzie nie
+
+CLIP poprawił F1 w 60 z 63 klas. Tylko CLIP poprawnie: 1267 produktów (20.8%); tylko baseline poprawnie: 285 (4.7%); oba błędnie: 577 (9.5%).
+
+| Prawdziwa klasa → przewidziana | Baseline | CLIP |
+|---|---|---|
+| Tshirts → Shirts | 121 | 17 |
+| Shirts → Tshirts | 32 | 2 |
+| Tshirts → Innerwear Vests | 54 | 11 |
+| Casual Shoes → Sports Shoes | 82 | 48 |
+| Sports Shoes → Casual Shoes | 39 | 25 |
+| Tshirts → Tops | 97 | 103 |
+| Tops → Tshirts | 14 | 24 |
+| Flats → Heels | 34 | 27 |
+| Heels → Flats | 11 | 21 |
+
+* **Pomaga** w parach rozróżnianych szczegółem kształtu (kołnierzyk i rękawy przy Tshirts/Shirts/Innerwear Vests).
+* **Nie pomaga** tam, gdzie klasę wyznacza atrybut niewidoczny na zdjęciu (płeć odbiorcy przy Tops/Tshirts). Casual/Sports Shoes się poprawiło, ale to nadal druga para pomyłek.
+* **Flats/Heels:** CLIP nie pomógł (45 → 48 pomyłek), a Heels to jedyna liczna klasa, w której F1 spadło (0.624 → 0.566). Ręczny przegląd wszystkich 48 pomyłek (notebook `03b`) obalił moją hipotezę z Zadania 2 o utracie szczegółów: obcas widać na prawie każdym zdjęciu, a wizualnie takie same japonki i koturny mają w katalogu raz etykietę Flats, a raz Heels. Jedna rodzina produktów (F01927, „HM Women … Sandals”) ma w validation 31 produktów Flats i 11 Heels i odpowiada za 22 z 48 pomyłek. Tę parę zaliczam teraz do błędów wynikających z taksonomii katalogu, a nie z reprezentacji.
+* **Szum etykiet:** w przeglądzie przykładów, w których mylą się oba modele, część to błędne etykiety (54200: etykieta Shirts, na zdjęciu szorty; 20156: etykieta Tshirts, na zdjęciu koszula w kratę), a część to granice klas nierozstrzygalne na zdjęciu (Wallets/Clutches/Handbags, kategorie zapachów, Kurtas/Kurtis).
+* **Pewność:** gdy CLIP się myli, zwykle przypisuje przewidzianej klasie prawdopodobieństwo 0.95–1.00, więc bez kalibracji nie nadaje się ono do automatycznej akceptacji podpowiedzi.
+* **Zero-shot** (0.465) jest gorszy od prostego baseline: sama wiedza z pretrainingu nie zna taksonomii katalogu, potrzebny jest klasyfikator uczony na moich etykietach.
+
+Szczegóły, przykłady i pełne wnioski: notebook `03_pretrained_v4.ipynb`, sekcje 9–13.
+
+* **Pliki:** `results/task3/` (`val_results.csv`, `readme_table.md`, `val_classification_report.csv`, `val_confusion_matrix.png` i `.csv`, `per_class_f1_comparison.csv`, `val_agreement.csv`, `val_pair_confusions.csv`, `val_top_confusions.csv`, `val_examples_*.csv`, `cost.csv`, `flats_heels_check.csv`, `flats_heels_families.csv`, `run_info.json`, `requirements_task3.txt`, `clip_probe_logreg.joblib`). Opis eksperymentów: `results/experiment_log.md`.
 
 ## Finalny system
 
@@ -249,6 +331,8 @@ Uzupełniane w Zadaniu 5.
 3. Notebook odtwarza pliki w `splits/` i `results/task1/` w wersji z tagu `task-1`.
 4. Korekta podziału: `notebooks/01b_korekta_splitu_free_gifts_v1.ipynb` usuwa klasę `Free Gifts` z plików w `splits/` (wersja z commita `ce31516`).
 5. Zadanie 2: otworzyć `notebooks/02_baseline_v3.ipynb` w Google Colab (środowisko CPU) i uruchomić wszystkie komórki. Notebook sam pobiera dane z Kaggle i pliki splitu z commita `ce31516`. Czas wykonania: ok. 25–30 minut. Wyniki zapisują się w `results/task2/` i pobierają jako `results_task2.zip`.
+6. Zadanie 3: otworzyć `notebooks/03_pretrained_v4.ipynb` w Google Colab, ustawić środowisko z GPU (T4) i uruchomić wszystkie komórki. Notebook pobiera dane z Kaggle, pliki splitu z commita `ce31516` i wagi `openai/clip-vit-base-patch32` z Hugging Face w rewizji `3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268` (605 MB, nie są przechowywane w repozytorium). Czas wykonania: ok. 20–25 minut. Wyniki zapisują się w `results/task3/` i pobierają jako `results_task3.zip`. Wersje bibliotek: `results/task3/requirements_task3.txt`.
+7. Weryfikacja Flats/Heels: `notebooks/03b_flats_heels_check_v1.ipynb` (wystarczy CPU, ok. 3 minuty). Wczytuje zapisany klasyfikator `results/task3/clip_probe_logreg.joblib` i sprawdza, czy predykcje zgadzają się z głównym notebookiem.
 
 ## Ograniczenia
 
@@ -258,6 +342,10 @@ Uzupełniane w Zadaniu 5.
 4. Dane pochodzą z jednego sklepu i jednego rynku, a etykiety z katalogu sklepu.
 5. Część klas wyznacza atrybut niewidoczny na zdjęciu (płeć odbiorcy przy Tops/Tshirts, przeznaczenie przy Casual/Sports Shoes), więc nawet idealny model obrazu nie rozróżni ich w pełni (Zadanie 2, analiza błędów).
 6. Podział po korekcie `Free Gifts` nie jest identyczny z tym, który powstałby przy wykluczeniu tej klasy przed podziałem (patrz „Wybór klas”).
+7. Dane pretrainingowe CLIP nie są udostępnione, więc nie mogę wykluczyć, że zdjęcia z katalogu Myntra (publicznie dostępne w internecie) były wśród nich, co mogłoby zawyżać wynik CLIP.
+8. Model card CLIP uznaje każde wdrożenie za poza zakresem użycia bez dokładnych testów w docelowej dziedzinie, a licencja wag na Hugging Face nie jest podana. W projekcie traktuję CLIP wyłącznie jako obiekt eksperymentu, a nie gotowe rozwiązanie dla sklepu.
+9. Baseline i CLIP nie dostają identycznego wejścia (30×40 w skali szarości + histogram kontra kolorowe 224×224 powiększone z 60×80).
+10. Część pomyłek wynika z błędnych lub niespójnych etykiet (np. Flats/Heels w jednej rodzinie produktów), więc macro-F1 nie mierzy samej jakości rozpoznawania; F1 dla Flats zależy w ponad połowie od jednej rodziny (31 z 59 produktów w validation).
 
 ## Dziennik zmian
 
@@ -267,6 +355,10 @@ Uzupełniane w Zadaniu 5.
 * 2026-11-28: dodany notebook audytu `01_audyt_i_podzialy_v4.ipynb`. Nie trafił do commita z tagiem `task-1` przez moje przeoczenie; jego treść odpowiada wynikom z `task-1`.
 * 2026-11-28: korekta podziału przed Zadaniem 2: wykluczenie klasy `Free Gifts` ze wszystkich trzech zbiorów (90 produktów: train 58, validation 13, final test 19), commit `ce31516`. Decyzja powinna była zapaść przed zamrożeniem podziału (uwaga prowadzącej do Zadania 1). Final test nie był używany. Szczegóły w sekcji „Wybór klas”.
 * 2026-11-29: Zadanie 2. Trivial baseline i baseline poziomu A na poprawionym podziale, wyniki na validation, macierz pomyłek, przegląd błędów, tag `task-2`.
+* * 2026-12-20: Zadanie 3. Zamrożony CLIP ViT-B/32 + regresja logistyczna (linear probe) i zero-shot CLIP, porównanie z odtworzonym baseline z Zadania 2 na tym samym podziale, koszt, analiza błędów, weryfikacja pomyłek Flats/Heels, tag `task-3`. Final test nie był używany.
+  * Baseline odtworzyłem w notebooku Zadania 3, bo w Zadaniu 2 nie zapisałem predykcji per przykład; wynik 0.5708 zamiast 0.5712 (inna wersja Pillow).
+  * Hipoteza z Zadania 2, że pomyłki Flats/Heels wynikają z utraty detali, okazała się błędna: przyczyną są niespójne etykiety w katalogu (szczegóły w „Wynikach”, Zadanie 3).
+  * `requirements.txt` uzupełniony o biblioteki użyte w Zadaniu 3.
 
 ## Licencja projektu (kod)
 

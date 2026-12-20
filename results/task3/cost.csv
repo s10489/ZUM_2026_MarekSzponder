@@ -1,0 +1,3 @@
+podejście,wymiar cech,ekstrakcja cech train+val [s],ms na zdjęcie (ekstrakcja),sprzęt ekstrakcji,trening klasyfikatora [s],parametry modelu cech,parametry trenowane
+baseline: piksele + histogram + LogReg (C=0.1),1224,57.4,1.62,CPU,325.9,0,77175
+CLIP ViT-B/32 zamrożony + LogReg (C=0.1),512,387.1,10.94,Tesla T4,39.8,87849216,32319

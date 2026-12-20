@@ -1,0 +1,11 @@
+id,group_id,productDisplayName,articleType,baseline_pred,clip_pred,clip_p_true,clip_p_pred,baseline_p_true
+20845,F01656,Skechers Men Navy Blue Casual Shoes,Casual Shoes,Casual Shoes,Sports Shoes,0.01,0.99,0.546
+51231,F11200,Satya Paul Women Orange & Brown Kurti,Kurtis,Kurtis,Kurtas,0.001,0.988,0.849
+2694,F10221,Disney Kids Boy's Red Twofur Layered Kidswear,Shirts,Shirts,Tshirts,0.015,0.982,0.589
+36313,F09650,Mr.Men Boys Blazing Yellow T-shirt,Tshirts,Tshirts,Tops,0.015,0.98,0.243
+33283,F02996,Gini and Jony Boys Black Jeans,Jeans,Jeans,Trousers,0.009,0.979,0.881
+42927,F00847,French Connection Women Purple Wallet,Wallets,Wallets,Clutches,0.023,0.973,0.78
+42197,F00741,Sepia Women Navy Blue Tunic,Tunics,Tunics,Kurtis,0.003,0.964,0.636
+35272,F06236,Lee Women Sherry Red Top,Tops,Tops,Tshirts,0.038,0.956,0.505
+50429,F15380,Lino Perros Unisex Blue Satchel,Messenger Bag,Messenger Bag,Handbags,0.02,0.951,0.536
+11609,F03033,W Women Solid Red Kurtas,Kurtas,Kurtas,Kurtis,0.032,0.947,0.44

@@ -1,0 +1,64 @@
+{
+  "task": 3,
+  "seed": 42,
+  "split_commit": "ce3151624cd8b9994d121bb7d206373c2c3539f4",
+  "n_classes": 63,
+  "n_train": 29309,
+  "n_val": 6085,
+  "final_test_used": false,
+  "pretrained_model": "openai/clip-vit-base-patch32",
+  "model_revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+  "model_revision_resolved": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+  "representation": "CLS (pooler_output, 768) -> visual_projection (512) -> L2 normalizacja",
+  "clip_preprocessing": "RGB, pad do kwadratu białym tłem, CLIPImageProcessor (resize 224, center crop 224, normalizacja CLIP)",
+  "image_processor_class": "CLIPImageProcessor",
+  "frozen_params_clip": 151277313,
+  "trainable_params_clip": 0,
+  "trainable_params_classifier": 32319,
+  "classifier": "StandardScaler + LogisticRegression(class_weight=balanced, max_iter=2000)",
+  "C_grid": [
+    0.01,
+    0.1,
+    1.0
+  ],
+  "best_C_clip": 0.1,
+  "zero_shot_prompt": "a product photo of {}",
+  "val_macro_f1": {
+    "baseline_reproduced": 0.5708,
+    "baseline_task2": 0.5712,
+    "clip_zero_shot": 0.4649,
+    "clip_linear_probe": 0.7863
+  },
+  "delta_macro_f1_clip_minus_baseline": 0.2155,
+  "delta_ci95_group_bootstrap": [
+    0.1907,
+    0.2431
+  ],
+  "n_boot": 1000,
+  "time_s": {
+    "clip_load": 16.6,
+    "clip_features_train": 320.6,
+    "clip_features_val": 66.5,
+    "clip_probe_fit": 39.8,
+    "baseline_features": 57.4,
+    "baseline_fit": 325.9
+  },
+  "clip_ms_per_image_cpu": 95.5,
+  "peak_gpu_mem_gb": 1.44,
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count": 2,
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "ram_gb": 13.6,
+    "gpu": "Tesla T4",
+    "gpu_mem_gb": 15.6
+  },
+  "versions": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3"
+  }
+}

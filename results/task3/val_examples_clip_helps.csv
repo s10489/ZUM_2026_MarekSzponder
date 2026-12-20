@@ -1,0 +1,11 @@
+id,group_id,productDisplayName,articleType,baseline_pred,clip_pred,clip_p_true,clip_p_pred,baseline_p_true
+59230,F00869,Titan Men Black Watch,Watches,Capris,Watches,1.0,1.0,0.453
+32046,F13280,Playboy Men Pack of 2 Innerwear Vests,Innerwear Vests,Tshirts,Innerwear Vests,1.0,1.0,0.009
+30483,F09772,Lovable Women Tease Yellow Bra,Bra,Innerwear Vests,Bra,1.0,1.0,0.061
+56066,F10324,Colorbar Diva Dress To Impress Lipstick 003,Lipstick,Deodorant,Lipstick,1.0,1.0,0.0
+32426,F04013,ADIDAS Men White Shorts,Shorts,Track Pants,Shorts,1.0,1.0,0.008
+31286,F00004,Puma Men White T-shirt,Tshirts,Jackets,Tshirts,1.0,1.0,0.084
+54859,F04662,Ivory Tag Women Coral Petal Red Necklace,Necklace and Chains,Handbags,Necklace and Chains,1.0,1.0,0.269
+29220,F14988,FILA Men Pack of 2 Socks,Socks,Heels,Socks,1.0,1.0,0.263
+29732,F01803,Kiara Women Leatherette Peach Handbag,Handbags,Duffel Bag,Handbags,1.0,1.0,0.352
+50578,F01925,Chromozome Men Black Pack of 2 Briefs,Briefs,Perfume and Body Mist,Briefs,1.0,1.0,0.0

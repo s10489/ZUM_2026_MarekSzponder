@@ -1,0 +1,11 @@
+id,group_id,productDisplayName,articleType,baseline_pred,clip_pred,clip_p_true,clip_p_pred,baseline_p_true
+19012,F14867,ADIDAS Originals Women Supergirl TT Pink Jacket,Jackets,Tops,Sweatshirts,0.0,1.0,0.025
+58494,F02260,Tonga Women Purple Dress,Dresses,Skirts,Sarees,0.0,1.0,0.011
+51794,F14906,Bwitch Women Cream Briefs,Briefs,Earrings,Bra,0.001,0.999,0.0
+17733,F05295,Puma Men MM III Navy Blue Slipper,Sandals,Flip Flops,Flip Flops,0.0,0.998,0.427
+54200,F01475,Highlander Men Navy Blue Check Shirt,Shirts,Shorts,Shorts,0.0,0.997,0.0
+42923,F00847,French Connection Women Black Wallet,Wallets,Clutches,Clutches,0.002,0.996,0.021
+59839,F01928,Valley of Flowers Women Fragrance Gift Set,Fragrance Gift Set,Face Moisturisers,Perfume and Body Mist,0.004,0.995,0.005
+39385,F00793,Peter England Men Grey Jeans,Jeans,Trousers,Trousers,0.004,0.993,0.005
+20156,F07368,Wrangler Men Establish Navy Blue Shirt,Tshirts,Shirts,Shirts,0.0,0.992,0.025
+27109,F04318,Aneri Women Chanchal Orange Kurta,Kurtas,Kurtis,Kurtis,0.009,0.99,0.31

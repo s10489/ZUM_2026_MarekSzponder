@@ -355,7 +355,7 @@ Uzupełniane w Zadaniu 5.
 * 2026-11-28: dodany notebook audytu `01_audyt_i_podzialy_v4.ipynb`. Nie trafił do commita z tagiem `task-1` przez moje przeoczenie; jego treść odpowiada wynikom z `task-1`.
 * 2026-11-28: korekta podziału przed Zadaniem 2: wykluczenie klasy `Free Gifts` ze wszystkich trzech zbiorów (90 produktów: train 58, validation 13, final test 19), commit `ce31516`. Decyzja powinna była zapaść przed zamrożeniem podziału (uwaga prowadzącej do Zadania 1). Final test nie był używany. Szczegóły w sekcji „Wybór klas”.
 * 2026-11-29: Zadanie 2. Trivial baseline i baseline poziomu A na poprawionym podziale, wyniki na validation, macierz pomyłek, przegląd błędów, tag `task-2`.
-* * 2026-12-20: Zadanie 3. Zamrożony CLIP ViT-B/32 + regresja logistyczna (linear probe) i zero-shot CLIP, porównanie z odtworzonym baseline z Zadania 2 na tym samym podziale, koszt, analiza błędów, weryfikacja pomyłek Flats/Heels, tag `task-3`. Final test nie był używany.
+* 2026-12-20: Zadanie 3. Zamrożony CLIP ViT-B/32 + regresja logistyczna (linear probe) i zero-shot CLIP, porównanie z odtworzonym baseline z Zadania 2 na tym samym podziale, koszt, analiza błędów, weryfikacja pomyłek Flats/Heels, tag `task-3`. Final test nie był używany.
   * Baseline odtworzyłem w notebooku Zadania 3, bo w Zadaniu 2 nie zapisałem predykcji per przykład; wynik 0.5708 zamiast 0.5712 (inna wersja Pillow).
   * Hipoteza z Zadania 2, że pomyłki Flats/Heels wynikają z utraty detali, okazała się błędna: przyczyną są niespójne etykiety w katalogu (szczegóły w „Wynikach”, Zadanie 3).
   * `requirements.txt` uzupełniony o biblioteki użyte w Zadaniu 3.
